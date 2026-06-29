@@ -1,0 +1,20 @@
+[project]
+name = "pdf-search-api"
+version = "0.1.0"
+description = "Local semantic search over French PDF documents."
+requires-python = ">=3.12"
+
+[tool.ruff]
+# Keep the codebase consistent and catch common issues. Run with:
+#   ruff check .      (lint)
+#   ruff format .     (format)
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# A pragmatic, not maximalist, rule set: pyflakes (F), pycodestyle (E/W),
+# isort (I), pyupgrade (UP), flake8-bugbear (B), comprehensions (C4).
+select = ["E", "W", "F", "I", "UP", "B", "C4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -1,0 +1,22 @@
+[
+  {
+    "query": "convention de mécénat financier pour les entreprises",
+    "expected_document": "159687_Projet+de+convention+de+mecenat+financier_BOYER+GESTION-2026+04+28+1.pdf"
+  },
+  {
+    "query": "dématérialisation des appels d'offres et marchés publics",
+    "expected_document": "AW Solutions - Dématérialisation des appels d'offres et marchés publics.pdf"
+  },
+  {
+    "query": "ordre du jour de la séance du conseil",
+    "expected_document": "Ordre_du_jour_18-06-2026.pdf"
+  },
+  {
+    "query": "tableau des délibérations signé",
+    "expected_document": "260520_TABLEAU_DELIBERATIONS_SIGNE.pdf"
+  },
+  {
+    "query": "subvention à l'école privée sous contrat d'association",
+    "expected_document": "d132664843659300_5271.pdf"
+  }
+]
