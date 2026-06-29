@@ -38,6 +38,10 @@ class Embedder:
         """Embedding vector dimensionality for the loaded model."""
         return int(self.model.get_sentence_embedding_dimension())
 
+    def warm_up(self) -> None:
+        """Eagerly load the model so the first real call is not slow."""
+        _ = self.model
+
     def encode(self, texts: list[str]) -> np.ndarray:
         """Encode a list of texts into a ``(len(texts), dim)`` float32 array.
 

@@ -36,15 +36,14 @@ class VectorStore:
     # --- construction -----------------------------------------------------
 
     @classmethod
-    def build(cls, embeddings: np.ndarray, chunks: list[Chunk]) -> "VectorStore":
+    def build(cls, embeddings: np.ndarray, chunks: list[Chunk]) -> VectorStore:
         """Build a store from embeddings and their aligned chunks.
 
         ``embeddings[i]`` must correspond to ``chunks[i]``.
         """
         if len(embeddings) != len(chunks):
             raise ValueError(
-                f"embeddings/chunks length mismatch: "
-                f"{len(embeddings)} != {len(chunks)}"
+                f"embeddings/chunks length mismatch: {len(embeddings)} != {len(chunks)}"
             )
         if len(chunks) == 0:
             raise ValueError("Cannot build an index from zero chunks.")
@@ -74,7 +73,7 @@ class VectorStore:
         cls,
         index_path: Path = FAISS_INDEX_PATH,
         metadata_path: Path = METADATA_PATH,
-    ) -> "VectorStore":
+    ) -> VectorStore:
         """Load a previously persisted store from disk."""
         if not index_path.exists() or not metadata_path.exists():
             raise FileNotFoundError(
@@ -93,9 +92,7 @@ class VectorStore:
 
     # --- query ------------------------------------------------------------
 
-    def search(
-        self, query_embedding: np.ndarray, top_k: int
-    ) -> list[tuple[Chunk, float]]:
+    def search(self, query_embedding: np.ndarray, top_k: int) -> list[tuple[Chunk, float]]:
         """Return up to ``top_k`` ``(chunk, score)`` pairs, best first.
 
         ``query_embedding`` is expected to be a single normalized vector. The
@@ -109,7 +106,7 @@ class VectorStore:
         scores, indices = self.index.search(query, k)
 
         results: list[tuple[Chunk, float]] = []
-        for score, idx in zip(scores[0], indices[0]):
+        for score, idx in zip(scores[0], indices[0], strict=False):
             if idx == -1:  # FAISS pads with -1 when fewer than k results exist
                 continue
             results.append((self.metadata[idx], float(score)))

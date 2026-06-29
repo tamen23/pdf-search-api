@@ -40,7 +40,7 @@ async def lifespan(app: FastAPI):
         raise
 
     embedder = Embedder()
-    embedder.model  # force model load now so the first request is not slow
+    embedder.warm_up()  # force model load now so the first request is not slow
     state["store"] = store
     state["embedder"] = embedder
     logger.info("API ready: %d chunk(s) indexed.", len(store))

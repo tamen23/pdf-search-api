@@ -26,9 +26,7 @@ METADATA_PATH = INDEX_DIR / "metadata.jsonl"
 # --- Embedding model ------------------------------------------------------
 
 # Multilingual, French-capable, CPU-runnable sentence-transformers model.
-MODEL_NAME = os.getenv(
-    "MODEL_NAME", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-)
+MODEL_NAME = os.getenv("MODEL_NAME", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
 
 # --- Chunking parameters --------------------------------------------------
 
