@@ -5,9 +5,10 @@
 EXERCISE.md
 DECISIONS.md
 
-# README.md is the SINGLE allowed exception: it is a required, graded
-# deliverable for the submission, so it must reach GitHub.
+# README.md and CONTRIBUTING.md are allowed exceptions: they are project
+# documentation that belongs in the public repository.
 !README.md
+!CONTRIBUTING.md
 
 # Source PDFs (real documents used for ingestion)
 PDFs/
