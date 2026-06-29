@@ -8,11 +8,14 @@ query and delegates ranking to the :class:`VectorStore`.
 from __future__ import annotations
 
 import logging
+import time
+import uuid
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 
 from .embedder import Embedder
+from .logging_config import configure_logging
 from .schemas import SearchRequest, SearchResponse, SearchResult
 from .vector_store import VectorStore
 
@@ -26,11 +29,7 @@ state: dict[str, object] = {}
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Load the index and embedding model on startup; release on shutdown."""
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(asctime)s %(levelname)-7s %(message)s",
-        datefmt="%H:%M:%S",
-    )
+    configure_logging()
     try:
         store = VectorStore.load()
     except FileNotFoundError as exc:
@@ -56,6 +55,33 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+
+@app.middleware("http")
+async def request_context(request: Request, call_next):
+    """Attach a request id, time the request, and log it as structured JSON.
+
+    The request id is echoed back in the ``X-Request-ID`` header so a client can
+    correlate its call with the server-side log line.
+    """
+    request_id = request.headers.get("X-Request-ID", uuid.uuid4().hex)
+    start = time.perf_counter()
+
+    response = await call_next(request)
+
+    duration_ms = round((time.perf_counter() - start) * 1000, 2)
+    response.headers["X-Request-ID"] = request_id
+    logger.info(
+        "request",
+        extra={
+            "request_id": request_id,
+            "method": request.method,
+            "path": request.url.path,
+            "status_code": response.status_code,
+            "duration_ms": duration_ms,
+        },
+    )
+    return response
 
 
 @app.get("/health")
