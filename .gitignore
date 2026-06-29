@@ -1,0 +1,46 @@
+# --- Documentation & briefs: keep ALL docs out of the repo ---
+# Per project decision: no docs, briefs, decision logs, or PDFs go to GitHub.
+*.md
+*.pdf
+EXERCISE.md
+DECISIONS.md
+
+# README.md is the SINGLE allowed exception: it is a required, graded
+# deliverable for the submission, so it must reach GitHub.
+!README.md
+
+# Source PDFs (real documents used for ingestion)
+PDFs/
+pdfs/
+data/pdfs/
+
+# --- Generated artifacts ---
+# Ignore the generated index/metadata, but keep the (empty) folder structure
+# in the repo so the expected layout is self-documenting.
+data/index/*
+!data/index/.gitkeep
+storage/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Model cache (HF / sentence-transformers weights) ---
+.cache/
+models/
+*.bin
+*.safetensors
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

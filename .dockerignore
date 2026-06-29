@@ -1,0 +1,36 @@
+# Keep the build context small and the image clean.
+
+# Version control & internal docs
+.git/
+.gitignore
+*.md
+!README.md
+EXERCISE.md
+DECISIONS.md
+
+# Source PDFs and generated artefacts (provided at runtime via volume mounts)
+PDFs/
+pdfs/
+data/
+storage/
+
+# Python caches & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Model cache (weights are pulled at build time, not copied from context)
+.cache/
+models/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
