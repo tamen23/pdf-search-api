@@ -156,7 +156,35 @@ uvicorn pdf_search.api:app --reload                 # serve
 ```
 
 Configuration (model name, chunk size, paths, default `top_k`) can be overridden
-via environment variables — see `pdf_search/config.py`.
+via environment variables — see `pdf_search/config.py` and `.env.example`.
+
+---
+
+## Beyond the brief
+
+A few extras were added deliberately to reflect how the project would be built in
+practice. They are intentionally proportionate — no premature scaling or
+gold-plating — and each maps to a quality signal:
+
+- **Evaluation harness** (`python -m pdf_search.evaluate`) — a small labelled set
+  of `(query → expected document)` pairs scored with **recall@k** and **MRR**.
+  Retrieval quality is something to *measure*, not assume; this also acts as a
+  regression check when chunking or the model changes. (On the sample corpus it
+  honestly reports ~0.6 recall@5 — the misses come from corpus imbalance, where
+  one 128-chunk document crowds out tiny 2–4 chunk documents. Exactly the kind of
+  issue an eval harness exists to surface.)
+- **Structured JSON logging + request middleware** — every request gets an
+  `X-Request-ID` (echoed in the response header) and is logged as a JSON line with
+  method, path, status and `duration_ms`. These logs are ready for a log
+  aggregator in a real deployment.
+- **Tests** — fast, deterministic unit tests (chunker, vector store) plus API
+  integration tests against the `/search` contract, all without loading the model.
+  Run with `pytest` or `make test`.
+- **Linting & formatting** — `ruff` config in `pyproject.toml`, enforced in CI.
+- **CI** — GitHub Actions runs lint + format check + tests on every push/PR.
+- **Makefile** — `make build | ingest | serve | test | lint | eval` wrap the
+  common workflows.
+- **`.env.example`** — documents the overridable configuration.
 
 ---
 

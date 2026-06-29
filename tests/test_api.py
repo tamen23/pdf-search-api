@@ -26,9 +26,7 @@ class StubEmbedder:
             "alpha": [1.0, 0.0, 0.0],
             "gamma": [0.0, 0.0, 1.0],
         }
-        return np.array(
-            [table.get(t, [0.0, 0.0, 0.0]) for t in texts], dtype=np.float32
-        )
+        return np.array([table.get(t, [0.0, 0.0, 0.0]) for t in texts], dtype=np.float32)
 
 
 @pytest.fixture
