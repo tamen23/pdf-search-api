@@ -3,6 +3,9 @@ PyMuPDF==1.24.10
 sentence-transformers==3.0.1
 faiss-cpu==1.8.0
 numpy==1.26.4
+# torch is pinned for reproducibility. In Docker it is installed from the
+# CPU-only index first (see Dockerfile) to avoid the multi-GB CUDA build.
+torch==2.2.2
 
 # API
 fastapi==0.115.0

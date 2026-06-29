@@ -1,0 +1,27 @@
+# Optional convenience wrapper. Two services share the same image and the same
+# `data/` volume, so the index built by `ingest` is read by `api`.
+#
+# Usage:
+#   1. Place PDFs in ./PDFs
+#   2. docker compose run --rm ingest      # build the index
+#   3. docker compose up api               # serve search on http://localhost:8000
+
+services:
+  # One-off ingestion job. `run --rm` it; it exits when ingestion completes.
+  ingest:
+    build: .
+    image: pdf-search:latest
+    volumes:
+      - ./data:/app/data
+      - ./PDFs:/app/pdfs:ro
+    command: ["python", "-m", "pdf_search.ingest", "/app/pdfs"]
+
+  # Long-running API server.
+  api:
+    build: .
+    image: pdf-search:latest
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+    # Default CMD (uvicorn) from the Dockerfile is used.
