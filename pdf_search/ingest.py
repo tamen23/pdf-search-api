@@ -37,16 +37,30 @@ def run_ingestion(pdf_folder: Path) -> VectorStore:
 
     # 1. Extract + 2. chunk, document by document.
     all_chunks = []
+    indexed_docs = 0
+    skipped_docs = 0
     for pdf_path in pdf_paths:
         pages = extract_pages(pdf_path)
         chunks = chunk_pages(pages)
         all_chunks.extend(chunks)
-        logger.info(
-            "%-45s %3d page(s) -> %4d chunk(s)",
-            pdf_path.name,
-            len(pages),
-            len(chunks),
-        )
+
+        if chunks:
+            indexed_docs += 1
+            logger.info(
+                "%-45s %3d page(s) -> %4d chunk(s)",
+                pdf_path.name,
+                len(pages),
+                len(chunks),
+            )
+        else:
+            # No extractable text: most often an image-only / scanned PDF with
+            # no text layer. We skip it (rather than fail the whole run) and warn
+            # loudly so the operator can tell exactly which document was dropped.
+            skipped_docs += 1
+            logger.warning(
+                "%-45s no extractable text (scanned/image PDF? OCR needed) -> SKIPPED",
+                pdf_path.name,
+            )
 
     if not all_chunks:
         raise SystemExit("No extractable text found in the provided PDFs.")
@@ -62,7 +76,13 @@ def run_ingestion(pdf_folder: Path) -> VectorStore:
 
     logger.info("Index written to %s", FAISS_INDEX_PATH)
     logger.info("Metadata written to %s", METADATA_PATH)
-    logger.info("Done: %d vector(s) indexed.", len(store))
+    logger.info(
+        "Done: %d vector(s) indexed from %d/%d document(s)%s.",
+        len(store),
+        indexed_docs,
+        len(pdf_paths),
+        f" ({skipped_docs} skipped)" if skipped_docs else "",
+    )
     return store
 
 
