@@ -53,33 +53,34 @@ pdf_search/
 
 ---
 
-## Quick start (Docker — recommended)
+## Quick start (Docker Compose — recommended)
 
 Prerequisites: Docker installed and running. The embedding model is baked into
 the image at build time, so there is **no model download at runtime**.
 
+`docker-compose.yml` defines two services — `ingest` (a one-off job) and `api`
+(the long-running server) — sharing the same `data/` volume, so the index built
+by `ingest` is read by `api`.
+
 ### 1. Build the image
 
 ```bash
-docker build -t pdf-search:latest .
+docker compose build
 ```
 
 ### 2. Place the PDF files locally
 
-Download the PDFs from the provided source and drop them into a local folder,
-e.g. `./PDFs` in the project root.
+Download the PDFs from the provided source and drop them into a local `./PDFs`
+folder in the project root.
 
-### 3. Run the ingestion
-
-Mount your PDF folder and a `data/` folder for the output, then run the CLI:
+### 3. Run the ingestion (build the index)
 
 ```bash
-docker run --rm \
-  -v "$(pwd)/data:/app/data" \
-  -v "$(pwd)/PDFs:/app/pdfs:ro" \
-  pdf-search:latest \
-  python -m pdf_search.ingest /app/pdfs
+docker compose run --rm ingest
 ```
+
+This extracts, chunks, embeds and indexes the PDFs. It exits when done, printing
+`Done: N vector(s) indexed.`
 
 ### 4. Verify the index and metadata were created
 
@@ -95,14 +96,12 @@ head -n 1 data/index/metadata.jsonl   # inspect one chunk's metadata
 ### 5. Start the API server
 
 ```bash
-docker run --rm \
-  -p 8000:8000 \
-  -v "$(pwd)/data:/app/data" \
-  pdf-search:latest
+docker compose up api
 ```
 
-Check it is up: `curl http://localhost:8000/health` → `{"status":"ok","indexed_chunks":<N>}`.
-Interactive API docs are at <http://localhost:8000/docs>.
+Wait for `API ready: N chunk(s) indexed.`, then in another terminal check it is up:
+`curl http://localhost:8000/health` → `{"status":"ok","indexed_chunks":N}`.
+Interactive API docs are at <http://localhost:8000/docs>. Stop the server with `Ctrl+C`.
 
 ### 6. Call the search endpoint
 
@@ -131,17 +130,35 @@ Example response:
 
 ### 7. Rebuild the index if the PDF folder changes
 
-Re-run step 3 — it overwrites `data/index/`. Restart the API (step 5) to load
-the new index.
+Re-run step 3 (`docker compose run --rm ingest`) — it overwrites `data/index/`.
+Restart the API (step 5) to load the new index.
 
-### Optional: Docker Compose
+---
 
-A `docker-compose.yml` is provided for convenience (shared `data/` volume):
+### Alternative: plain `docker run` (without Compose)
+
+The same flow without Compose, showing the volume mounts explicitly:
 
 ```bash
-docker compose run --rm ingest   # build the index from ./PDFs
-docker compose up api            # serve search on http://localhost:8000
+# Build
+docker build -t pdf-search:latest .
+
+# Ingest (mount the PDFs read-only and the data/ output folder)
+docker run --rm \
+  -v "$(pwd)/data:/app/data" \
+  -v "$(pwd)/PDFs:/app/pdfs:ro" \
+  pdf-search:latest \
+  python -m pdf_search.ingest /app/pdfs
+
+# Serve
+docker run --rm \
+  -p 8000:8000 \
+  -v "$(pwd)/data:/app/data" \
+  pdf-search:latest
 ```
+
+> On Windows Git Bash, prefix the `docker run` commands with `MSYS_NO_PATHCONV=1`
+> so the `/app/...` container paths are not rewritten.
 
 ---
 
