@@ -1,12 +1,10 @@
-# --- Documentation & briefs: keep ALL docs out of the repo ---
-# Per project decision: no docs, briefs, decision logs, or PDFs go to GitHub.
+# --- Local-only working directory ---
+_personal/
+
+# Markdown and PDFs are ignored by default; only the project's public
+# documentation is tracked explicitly below.
 *.md
 *.pdf
-EXERCISE.md
-DECISIONS.md
-
-# README.md and CONTRIBUTING.md are allowed exceptions: they are project
-# documentation that belongs in the public repository.
 !README.md
 !CONTRIBUTING.md
 
